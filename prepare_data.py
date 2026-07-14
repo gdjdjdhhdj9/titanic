@@ -3,7 +3,7 @@ import numpy as np
 
 def prepare_data(data:pd.DataFrame) -> pd.DataFrame:
     X = data.copy()
-    X = data.drop(['PassengerId','Name'], axis=1, errors='ignore')
+    X = X.drop(['PassengerId','Name'], axis=1, errors='ignore')
 
     X[['Cabin_letter', 'Cabin_number']] = X['Cabin'].str.extract(r'([A-Za-z]+)(\d+)')
     X['Cabin_letter'] = X['Cabin_letter'].fillna('Cabin_unknown')
@@ -19,5 +19,9 @@ def prepare_data(data:pd.DataFrame) -> pd.DataFrame:
     X['Pclass'] ='Pclass' + X['Pclass'].astype(str)
 
     X = X.drop(['Cabin','Ticket'], axis=1, errors='ignore')
+
+    categorical_colums = X.select_dtypes(include=['object', 'string', 'category']).columns
+    for col in categorical_colums:
+        X[col] = X[col].fillna(f'{col}_nan')
 
     return X
