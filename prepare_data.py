@@ -22,6 +22,6 @@ def prepare_data(data:pd.DataFrame) -> pd.DataFrame:
 
     categorical_colums = X.select_dtypes(include=['object', 'string', 'category']).columns
     for col in categorical_colums:
-        X[col] = X[col].fillna(f'{col}_nan')
+        X[col] = X[col].fillna(f'missing')
 
     return X

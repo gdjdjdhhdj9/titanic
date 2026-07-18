@@ -15,8 +15,9 @@ models = {
     'logreg': (
         LogisticRegression(max_iter=1000, random_state=42),
         {
-            'model__C': np.arange(0.05, 10.05, 0.05),
-            'model__solver': ['lbfgs', 'liblinear']
+            'model__C': [0.01, 0.05, 0.1, 0.5, 1.0, 2.0, 5.0, 10.0],
+            'model__solver': ['lbfgs', 'liblinear'],
+            'model__max_iter': [100, 300, 1000],
         }
 
         # Best params
@@ -30,10 +31,10 @@ models = {
         DecisionTreeClassifier(random_state=42),
         {
             'model__criterion': ['gini', 'entropy'],
-            'model__max_depth': np.linspace(3, 15, 10, dtype=int),
-            'model__min_samples_leaf': np.linspace(1, 10, 10, dtype=int),
-            'model__min_samples_split': np.linspace(2, 20, 10, dtype=int),
-            'model__max_leaf_nodes': [None, 5, 10, 20, 50, 100],
+            'model__max_depth': [3, 5, 7, 9, None],
+            'model__min_samples_split': [2, 5, 10],
+            'model__min_samples_leaf': [1, 2, 4],
+            'model__max_leaf_nodes': [None, 10, 20, 50],
         }
 
         # Best params
