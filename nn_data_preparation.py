@@ -9,8 +9,8 @@ import torch
 from torch.utils.data import DataLoader, TensorDataset
 
 from config import config
-from prepare_data import prepare_data
-from preprocessor_function import preprocessor_function
+from feature_engineering import engineer_features
+from preprocessing import create_preprocessor
 
 
 class DataPreparation():
@@ -20,16 +20,16 @@ class DataPreparation():
     def prepare_data(self, data):
         if self.train:
         
-            X = prepare_data(data.drop('Survived', axis=1))
+            X = engineer_features(data.drop('Survived', axis=1))
             y = data['Survived']
 
             X_temp, X_test, y_temp, y_test = train_test_split(X, y, test_size=0.1, random_state=config.general.seed, stratify=y)
             X_train, X_val, y_train, y_val = train_test_split(X_temp, y_temp, test_size=(0.2/0.9), random_state=config.general.seed, stratify=y_temp)
 
-            numeric_colums = X_train.select_dtypes(include=['number']).columns
-            categorical_colums = X_train.select_dtypes(include=['object', 'string']).columns
+            numeric_columns = X_train.select_dtypes(include=['number']).columns
+            categorical_columns = X_train.select_dtypes(include=['object', 'string']).columns
 
-            preprocessor = preprocessor_function(X_train, categorical_colums, numeric_colums)
+            preprocessor = create_preprocessor(X_train, categorical_columns, numeric_columns)
             
             device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -69,7 +69,7 @@ class DataPreparation():
             preprocessor = joblib.load(Path(config.paths.path_to_preprocessor))
 
             # 3. Предобработка тестовых данных
-            X_test_final = prepare_data(data)
+            X_test_final = engineer_features(data)
             X_test_processed_final = preprocessor.transform(X_test_final)
 
             # Конвертируем в тензор

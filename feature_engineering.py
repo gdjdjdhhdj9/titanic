@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 
-def prepare_data(data:pd.DataFrame) -> pd.DataFrame:
+def engineer_features(data:pd.DataFrame) -> pd.DataFrame:
     X = data.copy()
     X = X.drop(['PassengerId','Name'], axis=1, errors='ignore')
 

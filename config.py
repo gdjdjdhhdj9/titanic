@@ -7,8 +7,12 @@ config = {
     'paths': {
         'path_to_train_data': 'D:/проекты/титаник/data/train.csv',
         'path_to_test_data': 'D:/проекты/титаник/data/test.csv',
-        'path_to_best_model': 'D:/проекты/титаник/best_nn_model', 
-        'path_to_preprocessor':'D:/проекты/титаник/best_nn_model/preprocessor.pkl'
+        'path_to_best_nn_model': 'D:/проекты/титаник/models/nn', 
+        'path_to_best_ml_model': 'D:/проекты/титаник/models/ml', 
+        'path_to_preprocessor': 'D:/проекты/титаник/models/nn/preprocessor.pkl',
+        'path_to_ml_submission': 'D:/проекты/титаник/data/ml_submission/submission.csv',
+        'path_to_nn_submission': 'D:/проекты/титаник/data/nn_submission/submission.csv',
+
     },
     'training': {
         'num_epochs': 5000,

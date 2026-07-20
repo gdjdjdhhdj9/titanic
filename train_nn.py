@@ -7,19 +7,17 @@ import torch.nn as nn
 import os
 from tqdm import tqdm
 import random
+from pathlib import Path
 
 from nn_model import MyNN
 from nn_data_preparation import DataPreparation
 from config import config
 
 
-#объявляем random.seed
-SEED = 42
-
-random.seed(SEED)
-np.random.seed(SEED)
-torch.manual_seed(SEED)
-torch.cuda.manual_seed_all(SEED)
+random.seed(config.general.seed)
+np.random.seed(config.general.seed)
+torch.manual_seed(config.general.seed)
+torch.cuda.manual_seed_all(config.general.seed)
 
 torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False
@@ -27,8 +25,8 @@ torch.backends.cudnn.benchmark = False
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
-def train_nn_model():
-    train_loader, val_loader, test_loader = DataPreparation(train=True).prepare_data(pd.read_csv('data/train.csv'))
+def train():
+    train_loader, val_loader, test_loader = DataPreparation(train=True).prepare_data(pd.read_csv(Path(config.paths.path_to_train_data)))
 
     #объявляем модель
     model = MyNN(train_loader.dataset[0][0].shape[0], 2).to(device)
@@ -111,14 +109,14 @@ def train_nn_model():
             count = 0
 
             if best_model == 0:
-                torch.save(model.state_dict(), f'{config.paths.path_to_best_model}/best_nn_model.pt')
+                torch.save(model.state_dict(), f'{config.paths.path_to_best_nn_model}/best_model.pt')
                 best_model = epoch+1
             else:
-                os.remove(f'{config.paths.path_to_best_model}/best_nn_model.pt')
-                torch.save(model.state_dict(), f'{config.paths.path_to_best_model}/best_nn_model.pt')
+                os.remove(f'{config.paths.path_to_best_nn_model}/best_model.pt')
+                torch.save(model.state_dict(), f'{config.paths.path_to_best_nn_model}/best_model.pt')
                 best_model = epoch+1
 
-            print(f'На эпохе - {epoch+1}, сохранена модель со значениями функции acc на валидации - {running_val_acc:.4f}', end='\n\n')
+            print(f'На эпохе - {epoch+1}, сохранена модель со значениями функции acc на валидации - {running_val_acc:.4f}, и значениями loss - {mean_val_loss:.4f}', end='\n\n')
 
         if count >= config.training.early_stopping_epochs:
             print(f'\033[31Обучение остановлено на {epoch+1} эпохе.\033[0m')
@@ -126,7 +124,7 @@ def train_nn_model():
 
         count += 1
 
-    model.load_state_dict(torch.load(f'{config.paths.path_to_best_model}/best_nn_model.pt'))
+    model.load_state_dict(torch.load(f'{config.paths.path_to_best_nn_model}/best_model.pt'))
     model.eval()
     with torch.no_grad():
         running_test_loss = []

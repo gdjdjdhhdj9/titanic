@@ -5,18 +5,19 @@ from pathlib import Path
 
 from sklearn.pipeline import Pipeline
 from sklearn.model_selection import GridSearchCV, train_test_split
-from sklearn.metrics import root_mean_squared_error
 
-from prepare_data import prepare_data
-from preprocessor_function import preprocessor_function
+from feature_engineering import engineer_features
+from preprocessing import create_preprocessor
 from models_list import models
+
+from config import config
 
 
 
 def train_model():
-    data = pd.read_csv('data/train.csv')
+    data = pd.read_csv(Path(config.paths.path_to_train_data))
 
-    X = prepare_data(data.drop('Survived', axis=1))
+    X = engineer_features(data.drop('Survived', axis=1))
     y = data['Survived']
 
     X_train, X_test, y_train, y_test = train_test_split(
@@ -28,16 +29,16 @@ def train_model():
     random_state=42,
 )
     
-    numeric_colums = X_train.select_dtypes(include=['number']).columns
-    categorical_colums = X_train.select_dtypes(include=['object', 'string']).columns
+    numeric_columns = X_train.select_dtypes(include=['number']).columns
+    categorical_columns = X_train.select_dtypes(include=['object', 'string']).columns
 
-    preprocessor = preprocessor_function(X_train, categorical_colums, numeric_colums)
+    preprocessor = create_preprocessor(X_train, categorical_columns, numeric_columns)
 
     results = []
 
     best_score = None
 
-    output_dir = Path('best_ml_model')
+    output_dir = Path(config.paths.path_to_best_ml_model)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     for i, name,(model,params) in enumerate(models.items(), 1):
@@ -53,7 +54,7 @@ def train_model():
 
             grid = GridSearchCV(pipe, params, cv=5, scoring='accuracy', n_jobs=1, verbose=1)
             print("Запуск GridSearchCV с cat_features...")
-            grid.fit(X_train, y_train, model__cat_features = categorical_colums.tolist())
+            grid.fit(X_train, y_train, model__cat_features = categorical_columns.tolist())
         else:
             pipe = Pipeline([
                 ('preprocessor', preprocessor),
