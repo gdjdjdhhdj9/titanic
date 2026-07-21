@@ -41,7 +41,7 @@ def train_model():
     output_dir = Path(config.paths.path_to_best_ml_model)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    for i, name,(model,params) in enumerate(models.items(), 1):
+    for i, (name,(model,params)) in enumerate(models.items(), 1):
         print(f"\n{'='*60}")
         print(f"[{i}/{len(models)}] Обучение модели: {name}")
         print(f"Количество комбинаций параметров: {len(params) if isinstance(params, list) else 'N/A'}")
@@ -52,7 +52,7 @@ def train_model():
                 ('model', model),
             ])
 
-            grid = GridSearchCV(pipe, params, cv=5, scoring='accuracy', n_jobs=1, verbose=1)
+            grid = GridSearchCV(pipe, params, cv=5, scoring='accuracy', n_jobs=1, verbose=3)
             print("Запуск GridSearchCV с cat_features...")
             grid.fit(X_train, y_train, model__cat_features = categorical_columns.tolist())
         else:
@@ -61,7 +61,7 @@ def train_model():
                 ('model', model),
             ])
 
-            grid = GridSearchCV(pipe, params, cv=5, scoring='accuracy', n_jobs=1, verbose=1)
+            grid = GridSearchCV(pipe, params, cv=5, scoring='accuracy', n_jobs=1, verbose=3)
             print("Запуск GridSearchCV...")
             grid.fit(X_train, y_train)
         

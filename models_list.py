@@ -21,8 +21,25 @@ models = {
 
         # Best params
         # {
-        #     'model__C': [np.float64(0.1)], 
-        #     'model__solver': ['liblinear']
+        #   'model__C': [0.1], 
+        #   'model__max_iter': [100], 
+        #   'model__solver': ['lbfgs'],
+        # }
+    ),
+
+    'KNN': (
+        KNeighborsClassifier(),
+        {
+            'model__n_neighbors': [3, 5, 7, 9, 11, 15],
+            'model__weights': ['uniform', 'distance'],
+            'model__metric': ['euclidean', 'manhattan', 'minkowski'],
+        }
+
+        # Best params
+        # {
+        #     'model__metric': ['manhattan'],
+        #     'model__n_neighbors': [15],
+        #     'model__weights': ['distance']
         # }
     ),
 
@@ -38,27 +55,11 @@ models = {
 
         # Best params
         # {
-        #     'model__criterion': ['gini'],
-        #     'model__max_depth': [np.int64(8)],
-        #     'model__max_leaf_nodes': [20],
-        #     'model__min_samples_leaf': [np.int64(4)],
-        #     'model__min_samples_split': [np.int64(10)]
-        # }
-        ),
-
-    'KNN': (
-        KNeighborsClassifier(),
-        {
-            'model__n_neighbors': [3, 5, 7, 9, 11, 15],
-            'model__weights': ['uniform', 'distance'],
-            'model__metric': ['euclidean', 'manhattan', 'minkowski'],
-        }
-
-        # Best params
-        # {
-        #     'model__metric': ['manhattan'],
-        #     'model__n_neighbors': [15],
-        #     'model__weights': ['distance']
+        #   'model__criterion': ['gini'], 
+        #   'model__max_depth': [9], 
+        #   'model__max_leaf_nodes': [20], 
+        #   'model__min_samples_leaf': [2], 
+        #   'model__min_samples_split': [5],
         # }
     ),
 
@@ -189,21 +190,22 @@ models = {
             nan_mode='Min'
         ),
         {
-            'model__iterations': [100, 200, 300, 500, 1000],
-            'model__learning_rate': [0.01, 0.05, 0.1, 0.2],
+            'model__iterations': [100, 200, 300, 500],
+            'model__learning_rate': [0.05, 0.1, 0.2],
             'model__depth': [3, 5, 7, 9],
-            'model__l2_leaf_reg': [1, 3, 5, 10],
-            'model__random_strength': [0.1, 0.5, 1, 2],
-            'model__border_count': [32, 64, 128, 254],
+            'model__l2_leaf_reg': [1, 3, 5, 7],
+            'model__random_strength': [0.5, 1, 2],
+            'model__border_count': [32, 64, 128],
         }
 
+        # Best params
         # {
-        #     'model__iterations': [300],
-        #     'model__learning_rate': [0.07,],
-        #     'model__depth': [7],
-        #     'model__l2_leaf_reg': [7],
-        #     'model__random_strength': [0.7],
-        #     'model__border_count': [128],
+        #     'model__border_count': [64], 
+        #     'model__depth': [3], 
+        #     'model__iterations': [200], 
+        #     'model__l2_leaf_reg': [3], 
+        #     'model__learning_rate': [0.2], 
+        #     'model__random_strength': [0.5],
         # }
     ),
 }
