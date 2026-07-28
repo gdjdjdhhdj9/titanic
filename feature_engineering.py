@@ -1,5 +1,9 @@
 import pandas as pd
 import numpy as np
+from pathlib import Path
+from sklearn.model_selection import train_test_split
+from preprocessing import create_preprocessor
+from config import config
 
 def engineer_features(data:pd.DataFrame) -> pd.DataFrame:
     X = data.copy()
@@ -25,3 +29,30 @@ def engineer_features(data:pd.DataFrame) -> pd.DataFrame:
         X[col] = X[col].fillna(f'missing')
 
     return X
+
+
+def get_prepared_data():
+    data = pd.read_csv(Path(config.paths.path_to_train_data))
+
+    # 2. Генерация признаков
+    X = engineer_features(data.drop('Survived', axis=1))
+    y = data['Survived']
+    
+    # 3. Разделение на выборки
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y,
+        test_size=0.3,
+        shuffle=True,
+        stratify=y,
+        random_state=42
+    )
+    
+    # 4. Определение типов колонок
+    numeric_columns = X_train.select_dtypes(include=['number']).columns
+    categorical_columns = X_train.select_dtypes(include=['object', 'string']).columns
+    
+    # 5. Создание препроцессора
+    preprocessor = create_preprocessor(X_train, categorical_columns, numeric_columns)
+    
+    # Возвращаем всё в виде словаря или кортежа
+    return X_train, X_test, y_train, y_test, preprocessor, categorical_columns

@@ -1,0 +1,22 @@
+import numpy as np
+import pandas as pd
+import joblib
+from pathlib import Path
+
+from feature_engineering import engineer_features
+from config import config
+
+def predict_ml(): 
+    model = joblib.load(Path(config.paths.path_to_best_ml_model) / 'best_model.pkl')
+
+    test_data = pd.read_csv(Path(config.paths.path_to_test_data))
+    y_pred = (model.predict(engineer_features(test_data)))
+
+    submission = pd.DataFrame({
+        "PassengerId": test_data["PassengerId"],
+        "Survived": y_pred
+    })
+
+    submission.to_csv(Path(config.paths.path_to_ml_submission), index=False)
+
+    print("Файл submission.csv успешно создан!")

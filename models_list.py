@@ -11,7 +11,7 @@ from lightgbm import LGBMClassifier
 
 
 models = {
-    'logreg': (
+    'LogisticRegression': (
         LogisticRegression(max_iter=1000, random_state=42),
         {
             'model__C': [0.01, 0.05, 0.1, 0.5, 1.0, 2.0, 5.0, 10.0],
@@ -27,7 +27,7 @@ models = {
         # }
     ),
 
-    'KNN': (
+    'KNeighborsClassifier': (
         KNeighborsClassifier(),
         {
             'model__n_neighbors': [3, 5, 7, 9, 11, 15],
@@ -43,7 +43,7 @@ models = {
         # }
     ),
 
-    'tree': (
+    'DecisionTreeClassifier': (
         DecisionTreeClassifier(random_state=42),
         {
             'model__criterion': ['gini', 'entropy'],
@@ -63,7 +63,7 @@ models = {
         # }
     ),
 
-    'forest': (
+    'RandomForestClassifier': (
         RandomForestClassifier(random_state=42),
         {
             'model__n_estimators': [50, 100, 200, 300],
@@ -83,7 +83,7 @@ models = {
         # }
     ),
 
-    'extra_trees': (
+    'ExtraTreesClassifier': (
         ExtraTreesClassifier(random_state=42),
         {
             'model__n_estimators': [50, 100, 200, 300],
@@ -103,7 +103,7 @@ models = {
         # }
     ),
 
-    'gradient_boosting': (
+    'GradientBoostingClassifier': (
         GradientBoostingClassifier(random_state=42),
         {
             'model__n_estimators': [50, 100, 200, 500],
