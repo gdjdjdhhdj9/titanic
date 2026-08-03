@@ -1,10 +1,10 @@
-import numpy as np
 import pandas as pd
 import joblib
 from pathlib import Path
 
 from feature_engineering import engineer_features
 from config import config
+
 
 def predict_ml(): 
     model = joblib.load(Path(config.paths.path_to_best_ml_model) / 'best_model.pkl')

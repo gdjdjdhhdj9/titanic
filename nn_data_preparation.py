@@ -1,6 +1,4 @@
 import joblib
-import numpy as np
-import pandas as pd
 from pathlib import Path
 
 from sklearn.model_selection import train_test_split
@@ -15,7 +13,6 @@ from preprocessing import create_preprocessor
 
 def prepare_data(train, data):
     if train:
-
         X = engineer_features(data.drop('Survived', axis=1))
         y = data['Survived']
 
@@ -42,7 +39,7 @@ def prepare_data(train, data):
         y_train_tensor = torch.tensor(y_train.values, dtype=torch.float32).unsqueeze(1).to(device)
 
         X_val_tensor = torch.tensor(X_val_processed, dtype=torch.float32).to(device)
-        y_val_tensor = torch.tensor(y_val.values, dtype=torch.float32).unsqueeze(1)
+        y_val_tensor = torch.tensor(y_val.values, dtype=torch.float32).unsqueeze(1).to(device)
 
         X_test_tensor = torch.tensor(X_test_processed, dtype=torch.float32).to(device)
         y_test_tensor = torch.tensor(y_test.values, dtype=torch.float32).unsqueeze(1).to(device)
@@ -65,7 +62,11 @@ def prepare_data(train, data):
 
         # 3. Предобработка тестовых данных
         X_test_final = engineer_features(data)
-        X_test_processed_final = preprocessor.transform(X_test_final)
+        try:
+            X_test_processed_final = preprocessor.transform(X_test_final)
+        except Exception as e:
+            print(f"Error occurred while transforming test data: {e}")
+            raise
 
         # Конвертируем в тензор
         X_test_tensor_final = torch.tensor(X_test_processed_final, dtype=torch.float32)

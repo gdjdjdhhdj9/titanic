@@ -1,13 +1,12 @@
 import numpy as np
 import pandas as pd
-
-import torch
-import torch.nn as nn
-
 import os
 from tqdm import tqdm
 import random
 from pathlib import Path
+
+import torch
+import torch.nn as nn
 
 from nn_model import MyNN
 from nn_data_preparation import prepare_data
@@ -23,7 +22,6 @@ torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
 
 def train_nn():
     train_loader, val_loader, test_loader = prepare_data(True, (pd.read_csv(Path(config.paths.path_to_train_data))))

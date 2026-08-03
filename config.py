@@ -6,8 +6,8 @@ BASE_DIR = Path(__file__).resolve().parent
 config = {
     "general": {
         "seed": 42,
-        "ml_status": "predict",
-        "nn_status": ""
+        "ml_status": "",  #grid , train , predict 
+        "nn_status": "predict" #train , predict 
     },
     "paths": {
         "path_to_train_data": "D:/проекты/титаник/data/train.csv",
@@ -55,13 +55,14 @@ config = {
             "n_jobs": 1
         },
         "best_model": {
-            "name": "GradientBoostingClassifier",
+            "name": "CatBoostClassifier",
             "params": {
+                "border_count": 32,
+                "depth": 5,
+                "iterations": 200,
+                "l2_leaf_reg": 1,
                 "learning_rate": 0.1,
-                "max_depth": 3,
-                "max_features": None,
-                "n_estimators": 100,
-                "subsample": 0.8
+                "random_strength": 0.5
             }
         }
     }

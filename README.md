@@ -18,25 +18,12 @@ Deep Learning: Полносвязная нейронная сеть, реали�
 
 ## Инструкция по установке и запуску
 
-### 1. Клонирование репозитория и переход в папку проекта
-
-git clone https://github.com/gdjdjdhhdj9/titanic.git
-cd titanic
-
-#### 2. Создание и активация виртуального окружения (venv)
-
-python -m venv .venv
-.venv\Scripts\activate
-
-### 3. Установка зависимостей
-
-python.exe -m pip install --upgrade pip
+### Установка зависимостей
 pip install -r requirements.txt
 
-### 4. Выбор и запуск модели
+### Выбор и запуск модели
 
-python3 main_ml.py  # если хотим использовать класический ML
-python3 main_nn.py  # если хотим использовать глубокое обучение
+python3 main.py # В зависимости от того, что мы хотим использоавть ml или nn необходимо в config.py ml_status и nn_status указать что мы хотим сделать(train, predict или grid(для ml))
 
 
 ## Структура проекта
@@ -54,19 +41,33 @@ python3 main_nn.py  # если хотим использовать глубок�
 6. preprocessing.py - препроцессор(где происходит кодирование данных и тд)
 
 7. models_list.py - Список конфигураций классических моделей ML
+   
+8. grid.py - 
 
-8. train_ml.py - Скрипт для обучения классического ML (scikit-learn)
+9. save_best_ml_params.py - 
 
-9. main_ml.py - Основной файл для запуска обучения и инференса классического ML
+10. train_ml.py - Скрипт для обучения классического ML (scikit-learn)
 
-10. nn_data_preparation.py - Подготовка датасетов и DataLoader для PyTorch
+11. predict_ml.py -  
 
-11. nn_model.py - Архитектура полносвязной нейронной сети
+12. main.py - Основной файл для запуска обучения и инференса классического ML и DL
 
-12. train_nn.py - Скрипт для обучения нейросети
+13. nn_data_preparation.py - Подготовка датасетов и DataLoader для PyTorch
 
-13. main_nn.py - Основной файл для запуска обучения и инференса нейросети
+14. nn_model.py - Архитектура полносвязной нейронной сети
 
-14. requirements.txt - Список внешних зависимостей проекта
+15. train_nn.py - Скрипт для обучения нейросети
 
-15. README.md - Документация проекта
+16. predict_nn.py -   
+
+17. requirements.txt - Список внешних зависимостей проекта
+
+18. README.md - Документация проекта
+
+
+## Финальные результаты
+Метрика - Accuaracy
+
+# ML - на grid лучшая модель Catboost с результатом accuracy 0.85, на train  - 0.82
+
+# NN - Финальная точность на тестовом наборе: 0.8556, loss = 0.4064
