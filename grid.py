@@ -11,14 +11,18 @@ def get_best_params():
     results = []
     best_score = None
 
+    # Получаем данные, препроцессор.
     X_train, X_test, y_train, y_test, preprocessor, categorical_columns = get_prepared_data()
 
+    # Перебираем все модели и их сетки гиперпараметров.
     for i, (name,(model,params)) in enumerate(models.items(), 1):
             print(f"\n{'='*60}")
             print(f"[{i}/{len(models)}] Обучение модели: {name}")
             print(f"Количество комбинаций параметров: {len(params) if isinstance(params, list) else 'N/A'}")
             print('='*60)
 
+            # CatBoost самостоятельно обрабатывает категориальные признаки,
+            # поэтому предварительное преобразование данных ему не требуется.
             if name == 'CatBoostClassifier':
                 pipe = Pipeline([
                     ('model', model),
@@ -28,6 +32,7 @@ def get_best_params():
                 print("Запуск GridSearchCV с cat_features...")
                 grid.fit(X_train, y_train, model__cat_features = categorical_columns.tolist())
             else:
+                # Для остальных моделей сначала применяем общий препроцессор.
                 pipe = Pipeline([
                     ('preprocessor', preprocessor),
                     ('model', model),
@@ -37,10 +42,12 @@ def get_best_params():
                 print("Запуск GridSearchCV...")
                 grid.fit(X_train, y_train)
             
-            print(f"\n✓ Модель {name} обучена")
-            print(f"  Лучшие параметры: {grid.best_params_}")
-            print(f"  Лучший результат: {grid.best_score_:.2f}")
+            # Выводим итоги поиска для текущей модели.
+            print(f"\n Модель {name} обучена")
+            print(f" Лучшие параметры: {grid.best_params_}")
+            print(f" Лучший результат: {grid.best_score_:.2f}")
 
+            # Сохраняем показатели и лучший объект модели для последующего сравнения.
             results.append({
                 'model': name,
                 'best_cv_score': grid.best_score_,
@@ -49,6 +56,7 @@ def get_best_params():
                 'best_estimator': grid.best_estimator_
             })
 
+            # Обновляем и сохраняем параметры модели с наивысшим CV-результатом.
             if best_score is None or grid.best_score_ > best_score:
                 best_score = grid.best_score_
 

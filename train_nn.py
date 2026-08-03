@@ -13,31 +13,34 @@ from nn_data_preparation import prepare_data
 from config import config
 
 
+# Фиксируем начальные состояния генераторов случайных чисел для воспроизводимости.
 random.seed(config.general.seed)
 np.random.seed(config.general.seed)
 torch.manual_seed(config.general.seed)
 torch.cuda.manual_seed_all(config.general.seed)
 
+# Делаем операции cuDNN детерминированными ценой возможного снижения скорости.
 torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 def train_nn():
+    # Готовим обучающую, валидационную и тестовую выборки.
     train_loader, val_loader, test_loader = prepare_data(True, (pd.read_csv(Path(config.paths.path_to_train_data))))
 
-    #объявляем модель
+    # Создаём модель с размерностью входа, соответствующей подготовленным признакам.
     model = MyNN(train_loader.dataset[0][0].shape[0], 2).to(device)
 
-    #задаем оптимизатор 
+    # Выбираем класс оптимизатора и его параметры из конфигурации.
     opt_class = getattr(torch.optim, config.nn.optimizer.name)
     opt = opt_class(model.parameters(), lr=config.nn.optimizer.params.lr, weight_decay=config.nn.optimizer.params.weight_decay)
 
-    # задаем loss
+    # Создаём функцию потерь, указанную в конфигурации.
     loss_class = getattr(nn, config.nn.loss.name)
     loss_classification = loss_class()
 
-    # задаем шедулер
+    # Настраиваем планировщик, уменьшающий learning rate при отсутствии улучшений.
     scheduler_class = getattr(torch.optim.lr_scheduler, config.nn.scheduler.name)
     lr_scheduler = scheduler_class( opt,  #оптимизатор
                                     mode = config.nn.scheduler.params.mode,  #'max' или 'min' - следим чтобы отслеживаемый параметр увеличивался()
@@ -46,6 +49,7 @@ def train_nn():
                                     eps = config.nn.scheduler.params.eps,
                                     )
 
+    # Инициализируем историю метрик и переменные для early stopping.
     train_loss = []
     train_acc = []
     val_loss = []
@@ -55,12 +59,14 @@ def train_nn():
     best_model = 0
     count = 0
 
+    # Основной цикл обучения по эпохам.
     for epoch in range(config.nn.training.num_epochs):
         model.train()
         train_loop = tqdm(train_loader,leave=False)
         running_train_loss = []
         true_answer = 0
 
+        # Выполняем прямой проход, обратное распространение ошибки и обновление весов.
         for x,targets in train_loop:
             targets = targets.reshape(-1).to(device).long()
             pred = model(x)
@@ -76,8 +82,10 @@ def train_nn():
         running_train_acc = true_answer/len(train_loader.dataset)
         train_loss.append(mean_train_loss)
         train_acc.append(running_train_acc)
-        model.eval()
 
+        # Отключаем режим обучения перед оценкой на валидационной выборке.
+        model.eval()
+        # Во время валидации градиенты не требуются.
         with torch.no_grad():
             running_val_loss = []
             true_answer = 0
@@ -94,11 +102,13 @@ def train_nn():
             val_loss.append(mean_val_loss)
             val_acc.append(running_val_acc)
 
+        # Передаём validation loss планировщику и сохраняем текущий learning rate.
         lr_scheduler.step(mean_val_loss)
         lr = lr_scheduler._last_lr[0]
         lr_list.append(lr)
         print((f'Epoch [{epoch+1}/{config.nn.training.num_epochs}], train_loss = {mean_train_loss:.4f}, train_acc = {running_train_acc:.4f},  val_loss = {mean_val_loss:.4f}, val_acc = {running_val_acc:.4f}, lr = {lr:.4f}'))
 
+        # Сравниваем текущую validation loss с лучшим достигнутым результатом.
         if best_loss is None:
             best_loss = mean_val_loss
 
@@ -106,6 +116,7 @@ def train_nn():
             best_loss = mean_val_loss
             count = 0
 
+            # Сохраняем веса модели, показавшей лучший результат на валидации.
             if best_model == 0:
                 torch.save(model.state_dict(), f'{config.paths.path_to_best_nn_model}/best_model.pt')
                 best_model = epoch+1
@@ -116,12 +127,14 @@ def train_nn():
 
             print(f'На эпохе - {epoch+1}, сохранена модель со значениями функции acc на валидации - {running_val_acc:.4f}, и значениями loss - {mean_val_loss:.4f}', end='\n\n')
 
+        # Досрочно завершаем обучение при слишком долгом отсутствии улучшений.
         if count >= config.nn.training.early_stopping_epochs:
             print(f'\033[31Обучение остановлено на {epoch+1} эпохе.\033[0m')
             break
 
         count += 1
 
+    # Загружаем лучший чекпоинт и оцениваем его на отложенной тестовой выборке.
     model.load_state_dict(torch.load(f'{config.paths.path_to_best_nn_model}/best_model.pt'))
     model.eval()
     with torch.no_grad():
